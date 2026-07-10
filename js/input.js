@@ -34,5 +34,14 @@ const Input = (() => {
     }
   }
 
-  return { isDown, wasPressed, clearFrame };
+  function simulateKey(key, pressed) {
+    if (pressed) {
+      if (!keys[key]) justPressed[key] = true;
+      keys[key] = true;
+    } else {
+      keys[key] = false;
+    }
+  }
+
+  return { isDown, wasPressed, clearFrame, simulateKey };
 })();

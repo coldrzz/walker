@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>WALKER</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -18,6 +19,11 @@
     <canvas id="minimap-canvas"></canvas>
     <div id="zone-label"></div>
     <div id="hud-score"></div>
+    <div id="mobile-controls">
+      <button id="btn-left" aria-label="Mover izquierda"></button>
+      <button id="btn-up" aria-label="Mover arriba"></button>
+      <button id="btn-right" aria-label="Mover derecha"></button>
+    </div>
   </div>
 
   <script src="js/sprites.js"></script>

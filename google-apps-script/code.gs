@@ -92,6 +92,10 @@ function doGet(e) {
     if (action === 'list') {
       return jsonResponse_(getTop10_());
     }
+    if (action === 'add') {
+      var leaderboard = addScore_(e.parameter.name, e.parameter.score);
+      return jsonResponse_({ ok: true, leaderboard: leaderboard });
+    }
     return jsonResponse_({ error: 'Acción desconocida' });
   } catch (err) {
     return jsonResponse_({ error: String(err) });
