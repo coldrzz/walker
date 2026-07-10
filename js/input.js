@@ -3,7 +3,7 @@ const Input = (() => {
   const justPressed = {};
 
   window.addEventListener('keydown', (e) => {
-    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','x','X','z','Z','Enter','Escape'].includes(e.key)) {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','x','X','z','Z','Enter','Escape',' ','Backspace'].includes(e.key)) {
       e.preventDefault();
     }
     if (!keys[e.key]) {

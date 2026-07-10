@@ -1,24 +1,31 @@
 const Player = (() => {
+  const SPAWN_X = 10;
+  const SPAWN_Y = 10;
+
   const state = {
-    tileX: 20,
-    tileY: 60,
-    pixelX: 20 * GameMap.TILE_SIZE,
-    pixelY: 60 * GameMap.TILE_SIZE,
-    dir: 'down',
+    tileX: SPAWN_X,
+    tileY: SPAWN_Y,
+    pixelX: SPAWN_X * GameMap.TILE_SIZE,
+    pixelY: SPAWN_Y * GameMap.TILE_SIZE,
+    dir: 'up',
     frame: 0,
     moving: false,
     moveProgress: 0,
-    targetTileX: 20,
-    targetTileY: 60,
+    targetTileX: SPAWN_X,
+    targetTileY: SPAWN_Y,
     startPixelX: 0,
     startPixelY: 0,
-    speed: 1,       // 1 = normal, 2 = run
+    speed: 1,
     stepTimer: 0,
+    alive: true,
+    highestRow: SPAWN_Y,
   };
 
-  const MOVE_DURATION = 8; // frames to cross one tile
+  const MOVE_DURATION = 10;
 
   function update() {
+    if (!state.alive) return;
+
     if (state.moving) {
       state.moveProgress += state.speed;
       const t = Math.min(state.moveProgress / MOVE_DURATION, 1);
@@ -26,7 +33,7 @@ const Player = (() => {
       state.pixelY = state.startPixelY + (state.targetTileY * GameMap.TILE_SIZE - state.startPixelY) * t;
 
       state.stepTimer += state.speed;
-      if (state.stepTimer >= 4) {
+      if (state.stepTimer >= 3) {
         state.frame = state.frame === 0 ? 1 : 0;
         state.stepTimer = 0;
       }
@@ -38,16 +45,19 @@ const Player = (() => {
         state.pixelY = state.tileY * GameMap.TILE_SIZE;
         state.moving = false;
         state.moveProgress = 0;
+
+        if (state.tileY < state.highestRow) {
+          state.highestRow = state.tileY;
+        }
       }
       return;
     }
 
-    // Try to start a new move
     let dx = 0, dy = 0, dir = state.dir;
-    if (Input.isDown('ArrowUp'))    { dy = -1; dir = 'up'; }
-    else if (Input.isDown('ArrowDown'))  { dy =  1; dir = 'down'; }
-    else if (Input.isDown('ArrowLeft'))  { dx = -1; dir = 'left'; }
-    else if (Input.isDown('ArrowRight')) { dx =  1; dir = 'right'; }
+    if (Input.isDown('ArrowUp'))         { dy = -1; dir = 'up'; }
+    else if (Input.isDown('ArrowDown'))   { dy =  1; dir = 'down'; }
+    else if (Input.isDown('ArrowLeft'))   { dx = -1; dir = 'left'; }
+    else if (Input.isDown('ArrowRight'))  { dx =  1; dir = 'right'; }
 
     state.dir = dir;
 
@@ -68,19 +78,26 @@ const Player = (() => {
     }
   }
 
-  function getZone() {
-    return GameMap.getZone(state.tileX, state.tileY);
+  function getScore() {
+    return Math.max(0, SPAWN_Y - state.highestRow);
   }
 
-  function setPosition(tx, ty) {
-    state.tileX = tx;
-    state.tileY = ty;
-    state.pixelX = tx * GameMap.TILE_SIZE;
-    state.pixelY = ty * GameMap.TILE_SIZE;
-    state.targetTileX = tx;
-    state.targetTileY = ty;
+  function reset() {
+    state.tileX = SPAWN_X;
+    state.tileY = SPAWN_Y;
+    state.pixelX = SPAWN_X * GameMap.TILE_SIZE;
+    state.pixelY = SPAWN_Y * GameMap.TILE_SIZE;
+    state.targetTileX = SPAWN_X;
+    state.targetTileY = SPAWN_Y;
+    state.dir = 'up';
+    state.frame = 0;
     state.moving = false;
+    state.moveProgress = 0;
+    state.speed = 1;
+    state.stepTimer = 0;
+    state.alive = true;
+    state.highestRow = SPAWN_Y;
   }
 
-  return { state, update, getZone, setPosition };
+  return { state, update, getScore, reset, SPAWN_Y: SPAWN_Y };
 })();
