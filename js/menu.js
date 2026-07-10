@@ -49,6 +49,8 @@ const Menu = (() => {
 
   function isOpen() { return open; }
 
+  let lastMenuLayout = null;
+
   function update() {
     if (!open) return;
 
@@ -67,6 +69,21 @@ const Menu = (() => {
     }
   }
 
+  function handleClick(canvasX, canvasY) {
+    if (!open || !lastMenuLayout) return false;
+    const { mx, my, menuW, lineH } = lastMenuLayout;
+    for (let i = 0; i < items.length; i++) {
+      const iy = my + 4 + i * lineH;
+      if (canvasX >= mx && canvasX <= mx + menuW && canvasY >= iy && canvasY <= iy + lineH) {
+        cursor = i;
+        items[i].action();
+        updateDescs();
+        return true;
+      }
+    }
+    return false;
+  }
+
   function render(ctx, viewW, viewH) {
     if (!open) return;
     updateDescs();
@@ -80,6 +97,8 @@ const Menu = (() => {
     const menuH = items.length * lineH + 16;
     const mx = viewW - menuW - 8;
     const my = 8;
+
+    lastMenuLayout = { mx, my, menuW, menuH, lineH };
 
     ctx.fillStyle = secondary;
     ctx.fillRect(mx, my, menuW, menuH);
@@ -114,5 +133,5 @@ const Menu = (() => {
     }
   }
 
-  return { toggle, isOpen, update, render, closeMenu };
+  return { toggle, isOpen, update, render, closeMenu, handleClick };
 })();

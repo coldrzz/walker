@@ -17,7 +17,13 @@ const Renderer = (() => {
     return spriteIdMap.get(spriteData);
   }
 
+  function isMobile() {
+    return window.innerWidth <= 768 || matchMedia('(pointer:coarse)').matches;
+  }
+
   function resize() {
+    if (isMobile() && zoom > 3) zoom = 3;
+
     const maxPxW = MAX_VIEW_W_TILES * GameMap.TILE_SIZE;
     viewW = Math.min(Math.ceil(window.innerWidth / zoom), maxPxW);
     viewH = Math.ceil(window.innerHeight / zoom) + 24;
@@ -401,8 +407,8 @@ const Renderer = (() => {
 
   return {
     resize, render, renderTitle, renderGameOver, renderDiffFlash, triggerDiffFlash,
-    setZoom, getZoom, setInvert, getInvert,
-    viewW: () => viewW, viewH: () => viewH, getCtx: () => ctx,
+    setZoom, getZoom, setInvert, getInvert, isMobile,
+    viewW: () => viewW, viewH: () => viewH, getCtx: () => ctx, getCanvas: () => canvas,
     updateFallingObs, checkFallingObsCollision, resetFallingObs, setDifficulty,
     startDeathAnim, isDeathAnimActive, updateDeathAnim, resetDeathAnim,
   };

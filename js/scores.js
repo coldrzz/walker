@@ -44,7 +44,8 @@ const Scores = (() => {
     }
 
     try {
-      const res = await fetch(API_URL + '?action=list&t=' + Date.now());
+      const url = API_URL + '?action=list&t=' + Date.now();
+      const res = await fetch(url, { redirect: 'follow' });
       const data = await res.json();
       if (Array.isArray(data)) {
         cache = normalizeList(data);
@@ -55,7 +56,7 @@ const Scores = (() => {
         return cache;
       }
     } catch (_) {
-      // Mantener caché anterior si falla la red
+      // fall through to local
     }
 
     if (!cache.length) loadLocal();
@@ -72,10 +73,13 @@ const Scores = (() => {
       return saveLocal(normalizeList(lb));
     }
 
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'add', name: cleanName, score: cleanScore }),
+    // Apps Script needs GET-based calls to avoid CORS preflight on file:// origins
+    const params = new URLSearchParams({
+      action: 'add',
+      name: cleanName,
+      score: cleanScore,
     });
+    const res = await fetch(API_URL + '?' + params.toString(), { redirect: 'follow' });
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     cache = normalizeList(data.leaderboard || []);

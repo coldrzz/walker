@@ -40,6 +40,92 @@
   Renderer.resize();
   Scores.fetchLeaderboard();
 
+  // ── Mobile touch controls ────────────────
+  const btnLeft  = document.getElementById('btn-left');
+  const btnRight = document.getElementById('btn-right');
+  const btnUp    = document.getElementById('btn-up');
+  const gameCanvas = Renderer.getCanvas();
+
+  function bindDpad(btn, key) {
+    if (!btn) return;
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); btn.classList.add('pressed'); Input.simulateKey(key, true); }, { passive: false });
+    btn.addEventListener('touchend',   (e) => { e.preventDefault(); btn.classList.remove('pressed'); Input.simulateKey(key, false); }, { passive: false });
+    btn.addEventListener('touchcancel',()  => { btn.classList.remove('pressed'); Input.simulateKey(key, false); });
+    btn.addEventListener('mousedown',  (e) => { e.preventDefault(); btn.classList.add('pressed'); Input.simulateKey(key, true); });
+    btn.addEventListener('mouseup',    ()  => { btn.classList.remove('pressed'); Input.simulateKey(key, false); });
+    btn.addEventListener('mouseleave', ()  => { btn.classList.remove('pressed'); Input.simulateKey(key, false); });
+  }
+  bindDpad(btnLeft,  'ArrowLeft');
+  bindDpad(btnRight, 'ArrowRight');
+  bindDpad(btnUp,    'ArrowUp');
+
+  // ── Touch on canvas → tap to confirm / swipe to navigate ──
+  let touchStartY = null;
+  gameCanvas.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  gameCanvas.addEventListener('touchend', (e) => {
+    if (touchStartY === null) return;
+    const touch = e.changedTouches[0];
+    const dy = touch.clientY - touchStartY;
+    touchStartY = null;
+
+    if (gameState === 'playing' && Menu.isOpen()) {
+      const { x, y } = canvasToGameCoords(touch.clientX, touch.clientY);
+      Menu.handleClick(x, y);
+      return;
+    }
+
+    if (gameState === 'title') {
+      Input.simulateKey('Enter', true);
+      requestAnimationFrame(() => Input.simulateKey('Enter', false));
+      return;
+    }
+
+    if (gameState === 'gameover') {
+      if (!goState.inputMode) {
+        if (Math.abs(dy) > 30) {
+          if (goState.canSave && !goState.saved) {
+            goState.cursor = goState.cursor === 0 ? 1 : 0;
+          }
+        } else {
+          Input.simulateKey('Enter', true);
+          requestAnimationFrame(() => Input.simulateKey('Enter', false));
+        }
+      }
+      return;
+    }
+  }, { passive: true });
+
+  // ── Canvas click/tap → confirm or menu interaction ──
+  function canvasToGameCoords(clientX, clientY) {
+    const rect = gameCanvas.getBoundingClientRect();
+    const scaleX = gameCanvas.width / rect.width;
+    const scaleY = gameCanvas.height / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
+    };
+  }
+
+  gameCanvas.addEventListener('click', (e) => {
+    if (gameState === 'playing' && Menu.isOpen()) {
+      const { x, y } = canvasToGameCoords(e.clientX, e.clientY);
+      Menu.handleClick(x, y);
+      return;
+    }
+    if (gameState === 'title') {
+      Input.simulateKey('Enter', true);
+      requestAnimationFrame(() => Input.simulateKey('Enter', false));
+      return;
+    }
+    if (gameState === 'gameover' && !goState.inputMode) {
+      Input.simulateKey('Enter', true);
+      requestAnimationFrame(() => Input.simulateKey('Enter', false));
+    }
+  });
+
   let nameKeyHandler = null;
 
   function updateCanSave() {
